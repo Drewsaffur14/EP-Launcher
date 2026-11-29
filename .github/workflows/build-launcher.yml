@@ -1,0 +1,46 @@
+# Builds EPLauncher.exe (single file, no .NET install needed) and attaches it to each published release.
+name: Build EP Launcher
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Work out the version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then v="${{ github.event.release.tag_name }}"; v="${v#v}"; else v="1.0.0"; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+
+      - name: Build EPLauncher.exe
+        shell: bash
+        run: >
+          dotnet publish src/EPLauncher.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=$VERSION -o out
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" out/EPLauncher.exe --clobber
+
+      - name: Keep a copy as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EPLauncher
+          path: out/EPLauncher.exe

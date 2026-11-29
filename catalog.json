@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "mods": [
+    {
+      "id": "bepinex",
+      "name": "BepInEx",
+      "description": "The mod loader Valheim mods run on. Installed automatically when needed.",
+      "source": "thunderstore",
+      "kind": "bepinex",
+      "namespace": "denikson",
+      "package": "BepInExPack_Valheim",
+      "library": true
+    },
+    {
+      "id": "jotunn",
+      "name": "Jotunn",
+      "description": "Modding library used by EP mods. Installed automatically when needed.",
+      "source": "thunderstore",
+      "kind": "plugin",
+      "namespace": "ValheimModding",
+      "package": "Jotunn",
+      "pluginFolder": "ValheimModding-Jotunn",
+      "library": true,
+      "dependencies": ["bepinex"]
+    },
+    {
+      "id": "valheimrealms",
+      "name": "Valheim Realms",
+      "description": "Warband Halls, mercenary recruits and squads that follow you, fight and ride boats with you.",
+      "source": "github",
+      "kind": "plugin",
+      "repo": "Drewsaffur14/ValheimRealms",
+      "pluginFolder": "EngagedProductions-ValheimRealms",
+      "dependencies": ["bepinex", "jotunn"]
+    }
+  ]
+}
