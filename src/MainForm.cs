@@ -22,6 +22,11 @@ namespace EPLauncher
         private TextBox _log;
         private bool _busy;
 
+        // Minimize while Valheim runs, come back when it closes.
+        private readonly System.Windows.Forms.Timer _gameWatch = new System.Windows.Forms.Timer { Interval = 3000 };
+        private DateTime _launchedAt;
+        private bool _sawGame;
+
         public MainForm()
         {
             Text = "EP Launcher";
@@ -35,6 +40,7 @@ namespace EPLauncher
 
             BuildUi();
             Shown += async (s, e) => await StartupAsync();
+            _gameWatch.Tick += (s, e) => WatchGame();
         }
 
         // ================================================================ layout
@@ -363,6 +369,27 @@ namespace EPLauncher
             if (Installer.IsValheimRunning()) { Log("Valheim is already running."); return; }
             Log(Installer.ModsEnabled(_settings.ValheimPath) ? "Starting Valheim with mods..." : "Starting Valheim without mods...");
             Installer.LaunchValheim();
+
+            // Get out of the way while playing; WatchGame brings the launcher back afterwards.
+            WindowState = FormWindowState.Minimized;
+            _launchedAt = DateTime.Now;
+            _sawGame = false;
+            _gameWatch.Start();
+        }
+
+        private void WatchGame()
+        {
+            bool running = Installer.IsValheimRunning();
+            if (running) { _sawGame = true; return; }
+
+            // Valheim never started (Steam error, cancelled) - give up waiting after 2 minutes.
+            if (!_sawGame && (DateTime.Now - _launchedAt).TotalMinutes < 2) return;
+
+            _gameWatch.Stop();
+            WindowState = FormWindowState.Normal;
+            Activate();
+            if (_sawGame) Log("Valheim closed.");
+            UpdateStatuses();
         }
 
         private void ToggleMods()
