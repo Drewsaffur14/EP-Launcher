@@ -21,7 +21,9 @@
       "package": "Jotunn",
       "pluginFolder": "ValheimModding-Jotunn",
       "library": true,
-      "dependencies": ["bepinex"]
+      "dependencies": [
+        "bepinex"
+      ]
     },
     {
       "id": "valheimrealms",
@@ -31,7 +33,23 @@
       "kind": "plugin",
       "repo": "Drewsaffur14/ValheimRealms",
       "pluginFolder": "EngagedProductions-ValheimRealms",
-      "dependencies": ["bepinex", "jotunn"]
+      "dependencies": [
+        "bepinex",
+        "jotunn"
+      ]
+    },
+    {
+      "id": "ephorses",
+      "name": "EP Horses",
+      "description": "Tame wild horses, saddle and ride them, and hitch a storage cart or a passenger wagon.",
+      "source": "github",
+      "kind": "plugin",
+      "repo": "Drewsaffur14/EP-Horses",
+      "pluginFolder": "EngagedProductions-EPHorses",
+      "dependencies": [
+        "bepinex",
+        "jotunn"
+      ]
     }
   ]
 }
